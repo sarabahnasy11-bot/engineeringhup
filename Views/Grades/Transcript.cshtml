@@ -1,0 +1,31 @@
+@model List<Enrollment>
+@{
+    ViewData["Title"] = "Transcript";
+    var student = (Student)ViewBag.Student;
+    var cgpa = (decimal?)ViewBag.Cgpa;
+}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2>Academic transcript</h2>
+        <p class="text-muted mb-0">@student.StudentNumber - @student.Program?.Name</p>
+    </div>
+    <div class="stat"><div class="num">@(cgpa?.ToString("0.00") ?? "-")</div><div class="lbl">Cumulative GPA</div></div>
+</div>
+@foreach (var group in Model.GroupBy(e => e.Offering!.Semester!.AcademicYear!.Name + " - " + e.Offering.Semester.Name))
+{
+    <div class="panel">
+        <div class="d-flex justify-content-between"><h5>@group.Key</h5><span class="text-muted">Semester GPA: @(EngineeringHub.Services.GradingService.CalculateGpa(group)?.ToString("0.00") ?? "-")</span></div>
+        <table class="table table-sm">
+            <thead><tr><th>Code</th><th>Course</th><th>Credits</th><th>Total</th><th>Grade</th><th>Points</th><th>Result</th></tr></thead>
+            <tbody>
+            @foreach (var e in group)
+            {
+                <tr><td class="mono">@e.Offering!.Course!.Code</td><td>@e.Offering.Course.Name</td><td>@e.Offering.Course.CreditHours</td>
+                    <td>@e.FinalMark?.ToString("0.##")</td><td>@e.LetterGrade</td><td>@e.GradePoints</td><td>@(e.IsPassed == true ? "Passed" : "Failed")</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">No final grades have been published yet.</div> }
+<button class="btn btn-outline-secondary" onclick="window.print()">Print transcript</button>

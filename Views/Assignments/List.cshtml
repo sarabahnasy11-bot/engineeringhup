@@ -1,0 +1,28 @@
+@model CourseOffering
+@{ ViewData["Title"] = "Assignments"; }
+<h2>@Model.Course?.Code - assignments</h2>
+<div class="panel">
+    <h5>New assignment</h5>
+    <form asp-action="Create" method="post" enctype="multipart/form-data" class="row g-2">
+        <input type="hidden" name="offeringId" value="@Model.Id" />
+        <div class="col-md-4"><input name="title" class="form-control" placeholder="Title" required /></div>
+        <div class="col-md-3"><input name="deadline" type="datetime-local" class="form-control" required /></div>
+        <div class="col-md-2"><input name="maxMark" type="number" step="0.01" min="0.01" class="form-control" placeholder="Max mark" required /></div>
+        <div class="col-md-3"><input name="file" type="file" class="form-control" /></div>
+        <div class="col-12"><textarea name="description" class="form-control" rows="2" placeholder="Description (optional)"></textarea></div>
+        <div class="col-12"><button class="btn btn-primary">Create assignment</button></div>
+    </form>
+</div>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Title</th><th>Deadline</th><th>Max</th><th>Submissions</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Assignments.OrderByDescending(a => a.Deadline))
+    {
+        <tr><td>@a.Title</td><td>@a.Deadline.ToString("yyyy-MM-dd HH:mm")</td><td>@a.MaxMark</td><td>@a.Submissions.Count</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Review" asp-route-id="@a.Id">Review submissions</a></td></tr>
+    }
+    @if (!Model.Assignments.Any()) { <tr><td colspan="5" class="text-muted">No assignments yet.</td></tr> }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,18 @@
+@model List<Payment>
+@{ ViewData["Title"] = "Payment history"; }
+<h2 class="mb-3">Payment history</h2>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Date</th><th>For</th><th>Method</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td><td>@p.Invoice?.FeeStructure?.Name</td><td>@p.Method</td><td>@p.Amount.ToString("N2")</td><td>@p.Status</td>
+            <td class="text-end">@if (p.Status == PaymentStatus.Succeeded) { <a class="btn btn-sm btn-outline-primary" asp-action="Receipt" asp-route-id="@p.Id" target="_blank">Receipt</a> }</td>
+        </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="6" class="text-muted">No payments yet.</td></tr> }
+    </tbody>
+</table>
+</div>

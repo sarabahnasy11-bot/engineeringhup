@@ -1,0 +1,48 @@
+@model CourseOffering
+@{
+    ViewData["Title"] = "Assessments";
+    var canGrade = (bool)ViewBag.CanGrade;
+    var totalWeight = Model.Assessments.Sum(a => a.Weight);
+}
+<h2>@Model.Course?.Code - @Model.Course?.Name</h2>
+<p class="text-muted">@Model.Enrollments.Count(e => e.Status == EnrollmentStatus.Active) enrolled students. Weights added so far: @totalWeight of 100.</p>
+
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Assessment</th><th>Type</th><th>Max mark</th><th>Weight</th><th>Date</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var a in Model.Assessments.OrderBy(a => a.AssessmentDate))
+    {
+        <tr>
+            <td>@a.Name</td><td>@a.AssessmentType</td><td>@a.MaxMark</td><td>@a.Weight</td><td>@a.AssessmentDate?.ToString("yyyy-MM-dd")</td><td>@a.Status</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-action="Enter" asp-route-id="@a.Id">@(canGrade && a.Status == AssessmentStatus.Draft ? "Enter marks" : "View marks")</a>
+                @if (canGrade && a.Status == AssessmentStatus.Draft)
+                {
+                    <form asp-action="Submit" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Submit these marks for approval? You will not be able to edit them afterwards.');"><button class="btn btn-sm btn-success">Submit for approval</button></form>
+                    <form asp-action="DeleteAssessment" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this assessment?');"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                }
+            </td>
+        </tr>
+    }
+    @if (!Model.Assessments.Any()) { <tr><td colspan="7" class="text-muted">No assessments yet.</td></tr> }
+    </tbody>
+</table>
+</div>
+
+@if (canGrade)
+{
+<div class="panel">
+    <h5>Add assessment</h5>
+    <form asp-action="AddAssessment" method="post" class="row g-2">
+        <input type="hidden" name="offeringId" value="@Model.Id" />
+        <div class="col-md-3"><input name="name" class="form-control" placeholder="Name (e.g. Midterm)" required /></div>
+        <div class="col-md-2"><input name="assessmentType" class="form-control" placeholder="Type" value="Quiz" /></div>
+        <div class="col-md-2"><input name="maxMark" type="number" step="0.01" min="0.01" class="form-control" placeholder="Max mark" required /></div>
+        <div class="col-md-2"><input name="weight" type="number" step="0.01" min="0.01" max="100" class="form-control" placeholder="Weight %" required /></div>
+        <div class="col-md-2"><input name="assessmentDate" type="date" class="form-control" /></div>
+        <div class="col-md-1"><button class="btn btn-primary">Add</button></div>
+    </form>
+    <p class="text-muted small mt-2 mb-0">Weight is the share of the course total. All weights of one course should add up to 100.</p>
+</div>
+}

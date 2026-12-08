@@ -1,0 +1,27 @@
+@model AttendanceSession
+@{
+    ViewData["Title"] = "Mark attendance";
+    var students = (List<Enrollment>)ViewBag.Students;
+    var existing = (Dictionary<int, AttendanceStatus>)ViewBag.Existing;
+}
+<h2>@Model.Offering?.Course?.Code - @Model.SessionType on @Model.SessionDate.ToString("yyyy-MM-dd")</h2>
+<form asp-action="Mark" asp-route-id="@Model.Id" method="post" class="panel">
+    <table class="table">
+        <thead><tr><th>Student no.</th><th>Name</th><th>Present</th><th>Absent</th><th>Excused</th></tr></thead>
+        <tbody>
+        @foreach (var e in students)
+        {
+            var current = existing.ContainsKey(e.Id) ? existing[e.Id] : AttendanceStatus.Present;
+            <tr>
+                <td class="mono">@e.Student?.StudentNumber</td><td>@e.Student?.User?.FullName</td>
+                <td><input type="radio" class="form-check-input" name="statuses[@e.Id]" value="Present" @(current == AttendanceStatus.Present ? "checked" : "") /></td>
+                <td><input type="radio" class="form-check-input" name="statuses[@e.Id]" value="Absent" @(current == AttendanceStatus.Absent ? "checked" : "") /></td>
+                <td><input type="radio" class="form-check-input" name="statuses[@e.Id]" value="Excused" @(current == AttendanceStatus.Excused ? "checked" : "") /></td>
+            </tr>
+        }
+        @if (!students.Any()) { <tr><td colspan="5" class="text-muted">No students are enrolled.</td></tr> }
+        </tbody>
+    </table>
+    <button class="btn btn-primary">Save attendance</button>
+    <a class="btn btn-link" asp-action="Sessions" asp-route-offeringId="@Model.OfferingId">Back</a>
+</form>

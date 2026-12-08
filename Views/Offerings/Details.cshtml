@@ -1,0 +1,71 @@
+@model CourseOffering
+@{ ViewData["Title"] = "Manage offering"; }
+<h2>@Model.Course?.Code - @Model.Course?.Name</h2>
+<p class="text-muted">@Model.Semester?.Name</p>
+
+<div class="panel">
+    <h5>Capacity and registration</h5>
+    <form asp-action="Update" asp-route-id="@Model.Id" method="post" class="d-flex gap-3 align-items-center">
+        <input name="capacity" type="number" min="1" value="@Model.Capacity" class="form-control" style="max-width:120px" />
+        <div class="form-check"><input type="checkbox" name="isRegistrationOpen" value="true" class="form-check-input" @(Model.IsRegistrationOpen ? "checked" : "") /><input type="hidden" name="isRegistrationOpen" value="false" /><label class="form-check-label">Registration open</label></div>
+        <button class="btn btn-primary">Save</button>
+    </form>
+    <p class="text-muted small mt-2 mb-0">@Model.Enrollments.Count(e => e.Status == EnrollmentStatus.Active) students enrolled.</p>
+</div>
+
+<div class="panel">
+    <h5>Doctors and teaching assistants</h5>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Type</th><th>Can record grades</th><th>Can record attendance</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Staff)
+        {
+            <tr>
+                <td>@s.Staff?.User?.FullName</td><td>@s.Staff?.StaffType</td>
+                <td><input form="perm-@s.Id" type="checkbox" name="canRecordGrades" value="true" class="form-check-input" @(s.CanRecordGrades ? "checked" : "") /><input form="perm-@s.Id" type="hidden" name="canRecordGrades" value="false" /></td>
+                <td><input form="perm-@s.Id" type="checkbox" name="canRecordAttendance" value="true" class="form-check-input" @(s.CanRecordAttendance ? "checked" : "") /><input form="perm-@s.Id" type="hidden" name="canRecordAttendance" value="false" /></td>
+                <td class="text-end">
+                    <button form="perm-@s.Id" class="btn btn-sm btn-outline-primary">Save</button>
+                    <button form="rem-@s.Id" class="btn btn-sm btn-outline-danger">Remove</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @foreach (var s in Model.Staff)
+    {
+        <form id="perm-@s.Id" asp-action="SetPermissions" asp-route-id="@s.Id" method="post"></form>
+        <form id="rem-@s.Id" asp-action="RemoveStaff" asp-route-id="@s.Id" method="post"></form>
+    }
+    <form asp-action="AddStaff" method="post" class="d-flex gap-2">
+        <input type="hidden" name="offeringId" value="@Model.Id" />
+        <select name="staffId" asp-items="(SelectList)ViewBag.StaffList" class="form-select" style="max-width:320px"></select>
+        <button class="btn btn-outline-primary">Assign</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h5>Sections and practical groups</h5>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Type</th><th>Capacity</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Sections)
+        {
+            <tr><td>@s.Name</td><td>@s.Type</td><td>@s.Capacity</td>
+                <td class="text-end"><form asp-action="DeleteSection" asp-route-id="@s.Id" method="post"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+        }
+        </tbody>
+    </table>
+    <form asp-action="AddSection" method="post" class="row g-2">
+        <input type="hidden" name="offeringId" value="@Model.Id" />
+        <div class="col-md-4"><input name="name" class="form-control" placeholder="Section name" /></div>
+        <div class="col-md-3"><select name="type" class="form-select"><option value="Lecture">Lecture</option><option value="Section" selected>Section</option><option value="Lab">Lab</option></select></div>
+        <div class="col-md-2"><input name="capacity" type="number" min="1" value="30" class="form-control" /></div>
+        <div class="col-md-3"><button class="btn btn-outline-primary">Add section</button></div>
+    </form>
+</div>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this offering?');" class="mb-3">
+    <button class="btn btn-outline-danger">Delete offering</button>
+    <a class="btn btn-link" asp-action="Index" asp-route-semesterId="@Model.SemesterId">Back to offerings</a>
+</form>

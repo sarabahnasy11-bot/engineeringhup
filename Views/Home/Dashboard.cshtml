@@ -1,0 +1,60 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<h2 class="mb-4">Dashboard</h2>
+
+@if (User.IsInRole(Roles.Admin))
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.Departments</div><div class="lbl">Departments</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.Programs</div><div class="lbl">Programs</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.Students</div><div class="lbl">Students</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.StaffCount</div><div class="lbl">Doctors and TAs</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.Courses</div><div class="lbl">Courses</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.PendingRequests</div><div class="lbl">Registration requests waiting</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.PendingGradeApprovals</div><div class="lbl">Grade sets waiting for approval</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.TotalCollected.ToString("N2")</div><div class="lbl">Payments collected</div></div></div>
+    </div>
+}
+else if (User.IsInRole(Roles.Student))
+{
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@(Model.Gpa?.ToString("0.00") ?? "-")</div><div class="lbl">Cumulative GPA</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.ActiveCourses</div><div class="lbl">Courses this semester</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="num">@Model.Balance.ToString("N2")</div><div class="lbl">Remaining balance</div></div></div>
+        <div class="col-6 col-lg-3"><div class="stat"><div class="lbl">@Model.ProgramName</div><div class="num fs-5">@Model.LevelName</div></div></div>
+    </div>
+}
+else
+{
+    <div class="panel">
+        <h5>My courses</h5>
+        @if (!Model.TeachingOfferings.Any()) { <p class="text-muted mb-0">No courses have been assigned to you yet.</p> }
+        else
+        {
+            <table class="table">
+                <thead><tr><th>Code</th><th>Course</th><th>Semester</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var o in Model.TeachingOfferings)
+                {
+                    <tr>
+                        <td class="mono">@o.Course?.Code</td><td>@o.Course?.Name</td><td>@o.Semester?.Name</td>
+                        <td><a asp-controller="Grades" asp-action="Offering" asp-route-id="@o.Id">Assessments &amp; grades</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+
+<div class="panel">
+    <h5>Latest announcements</h5>
+    @if (!Model.Announcements.Any()) { <p class="text-muted mb-0">No announcements yet.</p> }
+    @foreach (var a in Model.Announcements)
+    {
+        <div class="mb-3">
+            <strong>@a.Title</strong> <span class="text-muted small">@a.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</span>
+            <div>@a.Body</div>
+        </div>
+    }
+</div>

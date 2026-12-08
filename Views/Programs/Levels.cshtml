@@ -1,0 +1,36 @@
+@model AcademicProgram
+@{ ViewData["Title"] = "Levels"; }
+<h2 class="mb-1">Levels: @Model.Name</h2>
+<p class="text-muted">The number of levels is set per program. Add or remove levels to match how many years this program runs.</p>
+<div class="panel">
+<table class="table">
+    <thead><tr><th style="width:90px">Number</th><th>Name</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Levels.OrderBy(l => l.LevelNumber))
+    {
+        <tr>
+            <td>@l.LevelNumber</td>
+            <td>
+                <form asp-action="RenameLevel" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="levelId" value="@l.Id" />
+                    <input name="name" value="@l.Name" class="form-control form-control-sm" style="max-width:260px" />
+                    <button class="btn btn-sm btn-outline-primary">Rename</button>
+                </form>
+            </td>
+            <td class="text-end">
+                <form asp-action="DeleteLevel" method="post" onsubmit="return confirm('Delete this level?');">
+                    <input type="hidden" name="levelId" value="@l.Id" />
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<form asp-action="AddLevel" method="post" class="d-flex gap-2">
+    <input type="hidden" name="programId" value="@Model.Id" />
+    <input name="name" class="form-control" style="max-width:260px" placeholder="New level name" />
+    <button class="btn btn-primary">Add level</button>
+</form>
+</div>
+<a asp-action="Index">Back to programs</a>

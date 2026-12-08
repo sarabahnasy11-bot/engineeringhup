@@ -1,0 +1,27 @@
+@model List<CourseOffering>
+@{ ViewData["Title"] = "Offerings"; }
+<div class="d-flex justify-content-between mb-3">
+    <h2>Course offerings</h2>
+    <a class="btn btn-primary" asp-action="Create" asp-route-semesterId="@ViewBag.SemesterId">Add offering</a>
+</div>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:420px">
+    <select name="semesterId" asp-items="(SelectList)ViewBag.Semesters" class="form-select"></select>
+    <button class="btn btn-outline-secondary">Show</button>
+</form>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Code</th><th>Course</th><th>Taught by</th><th>Enrolled</th><th>Registration</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td class="mono">@o.Course?.Code</td><td>@o.Course?.Name</td>
+            <td>@string.Join(", ", o.Staff.Select(s => s.Staff?.User?.FullName))</td>
+            <td>@o.Enrollments.Count(e => e.Status == EnrollmentStatus.Active) / @o.Capacity</td>
+            <td>@(o.IsRegistrationOpen ? "Open" : "Closed")</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@o.Id">Manage</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

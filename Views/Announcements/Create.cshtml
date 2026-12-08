@@ -1,0 +1,16 @@
+@model Announcement
+@{ ViewData["Title"] = "Publish announcement"; }
+<h2 class="mb-3">Publish announcement</h2>
+<form asp-action="Create" method="post" class="panel" style="max-width:700px">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Body" class="form-label">Message</label><textarea asp-for="Body" class="form-control" rows="5"></textarea><span asp-validation-for="Body" class="text-danger"></span></div>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <div class="mb-3"><label asp-for="DepartmentId" class="form-label">Audience</label>
+            <select asp-for="DepartmentId" asp-items="(SelectList)ViewBag.Departments" class="form-select"><option value="">Whole faculty</option></select></div>
+    }
+    else { <p class="text-muted small">This announcement goes to your department.</p> }
+    <button class="btn btn-primary">Publish</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

@@ -1,0 +1,19 @@
+@model Assignment
+@{ ViewData["Title"] = "Review submissions"; }
+<h2>@Model.Title</h2>
+<p class="text-muted">@Model.Offering?.Course?.Code - maximum mark @Model.MaxMark</p>
+@foreach (var s in Model.Submissions.OrderBy(s => s.Student!.StudentNumber))
+{
+    <div class="panel">
+        <form asp-action="Grade" method="post" class="row g-2 align-items-center">
+            <input type="hidden" name="submissionId" value="@s.Id" />
+            <div class="col-md-3"><strong>@s.Student?.StudentNumber</strong> @s.Student?.User?.FullName<div class="text-muted small">@s.SubmittedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") - <a asp-action="DownloadSubmission" asp-route-id="@s.Id">Download file</a></div></div>
+            <div class="col-md-2"><input name="mark" type="number" step="0.01" min="0" max="@Model.MaxMark" value="@(s.Mark?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" class="form-control" placeholder="Mark" /></div>
+            <div class="col-md-4"><input name="feedback" value="@s.Feedback" class="form-control" placeholder="Feedback" /></div>
+            <div class="col-md-2"><div class="form-check"><input type="checkbox" name="isPublished" value="true" class="form-check-input" @(s.IsPublished ? "checked" : "") /><input type="hidden" name="isPublished" value="false" /><label class="form-check-label">Publish to student</label></div></div>
+            <div class="col-md-1"><button class="btn btn-sm btn-primary">Save</button></div>
+        </form>
+    </div>
+}
+@if (!Model.Submissions.Any()) { <div class="panel text-muted">No submissions yet.</div> }
+<a asp-action="List" asp-route-offeringId="@Model.OfferingId">Back</a>

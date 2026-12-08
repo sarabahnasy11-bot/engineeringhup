@@ -1,0 +1,19 @@
+@model AcademicProgram
+@{ ViewData["Title"] = Model.Id == 0 ? "Add program" : "Edit program"; }
+<h2 class="mb-3">@ViewData["Title"]</h2>
+<form asp-action="Edit" method="post" class="panel" style="max-width:640px">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="DepartmentId" class="form-label">Department</label>
+        <select asp-for="DepartmentId" asp-items="(SelectList)ViewBag.Departments" class="form-select"></select></div>
+    <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="DegreeType" class="form-label"></label><input asp-for="DegreeType" class="form-control" /></div>
+        <div class="col-md-4 mb-3"><label asp-for="DurationYears" class="form-label">Duration (years)</label><input asp-for="DurationYears" class="form-control" /><span asp-validation-for="DurationYears" class="text-danger"></span></div>
+    </div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea></div>
+    @if (Model.Id == 0) { <p class="text-muted small">One level per year is created automatically. You can rename, add or remove levels afterwards.</p> }
+    <button class="btn btn-primary">Save program</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

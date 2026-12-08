@@ -1,0 +1,37 @@
+@model List<GradingScale>
+@{ ViewData["Title"] = "Grading scale"; }
+<h2 class="mb-1">Grading scales</h2>
+<p class="text-muted">A mark earns the letter with the highest minimum percentage that it reaches. Enter the values from your faculty regulations. The sample scale supplied with the project is only a placeholder.</p>
+<div class="panel">
+    <form asp-action="AddScale" method="post" class="d-flex gap-2">
+        <input name="name" class="form-control" style="max-width:320px" placeholder="New scale name" />
+        <button class="btn btn-primary">Add scale</button>
+    </form>
+</div>
+@foreach (var s in Model)
+{
+    <div class="panel">
+        <div class="d-flex justify-content-between">
+            <h5>@s.Name @if (s.IsActive) { <span class="badge text-bg-warning">Active</span> }</h5>
+            @if (!s.IsActive) { <form asp-action="Activate" asp-route-id="@s.Id" method="post"><button class="btn btn-sm btn-outline-primary">Make active</button></form> }
+        </div>
+        <table class="table">
+            <thead><tr><th>Letter</th><th>Minimum %</th><th>Grade points</th><th>Passing</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var p in s.Points.OrderByDescending(p => p.MinPercent))
+            {
+                <tr><td>@p.LetterGrade</td><td>@p.MinPercent</td><td>@p.Points</td><td>@(p.IsPassing ? "Yes" : "No")</td>
+                    <td class="text-end"><form asp-action="DeletePoint" asp-route-id="@p.Id" method="post"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+            }
+            </tbody>
+        </table>
+        <form asp-action="AddPoint" method="post" class="row g-2">
+            <input type="hidden" name="scaleId" value="@s.Id" />
+            <div class="col-md-2"><input name="letterGrade" class="form-control" placeholder="Letter" /></div>
+            <div class="col-md-3"><input name="minPercent" type="number" step="0.01" class="form-control" placeholder="Minimum %" /></div>
+            <div class="col-md-3"><input name="points" type="number" step="0.01" class="form-control" placeholder="Grade points" /></div>
+            <div class="col-md-2 d-flex align-items-center"><div class="form-check"><input type="checkbox" name="isPassing" value="true" class="form-check-input" checked /><input type="hidden" name="isPassing" value="false" /><label class="form-check-label">Passing</label></div></div>
+            <div class="col-md-2"><button class="btn btn-outline-primary">Add row</button></div>
+        </form>
+    </div>
+}

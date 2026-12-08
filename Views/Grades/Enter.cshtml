@@ -1,0 +1,33 @@
+@model Assessment
+@{
+    ViewData["Title"] = "Marks";
+    var students = (List<Enrollment>)ViewBag.Students;
+    var marks = (Dictionary<int, decimal>)ViewBag.Marks;
+    var editable = (bool)ViewBag.CanGrade && Model.Status == AssessmentStatus.Draft;
+}
+<h2>@Model.Name</h2>
+<p class="text-muted">@Model.Offering?.Course?.Code - maximum mark @Model.MaxMark - status @Model.Status</p>
+<form asp-action="Enter" asp-route-id="@Model.Id" method="post" class="panel">
+    <table class="table">
+        <thead><tr><th>Student no.</th><th>Name</th><th style="width:160px">Mark (0 - @Model.MaxMark)</th></tr></thead>
+        <tbody>
+        @foreach (var e in students)
+        {
+            <tr>
+                <td class="mono">@e.Student?.StudentNumber</td><td>@e.Student?.User?.FullName</td>
+                <td>
+                    @if (editable) { <input name="marks[@e.Id]" type="number" step="0.01" min="0" max="@Model.MaxMark" value="@(marks.ContainsKey(e.Id) ? marks[e.Id].ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" class="form-control form-control-sm" /> }
+                    else { @(marks.ContainsKey(e.Id) ? marks[e.Id].ToString("0.##") : "-") }
+                </td>
+            </tr>
+        }
+        @if (!students.Any()) { <tr><td colspan="3" class="text-muted">No students are enrolled yet.</td></tr> }
+        </tbody>
+    </table>
+    @if (editable)
+    {
+        <div class="mb-3" style="max-width:420px"><label class="form-label">Reason for changes (kept in the change history)</label><input name="reason" class="form-control" /></div>
+        <button class="btn btn-primary">Save marks</button>
+    }
+    <a class="btn btn-link" asp-action="Offering" asp-route-id="@Model.OfferingId">Back</a>
+</form>

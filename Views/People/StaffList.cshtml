@@ -1,0 +1,17 @@
+@model List<Staff>
+@{ ViewData["Title"] = "Doctors and TAs"; }
+<div class="d-flex justify-content-between mb-3">
+    <h2>Doctors and teaching assistants</h2>
+    <a class="btn btn-primary" asp-action="CreateStaff">Add staff member</a>
+</div>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Employee no.</th><th>Name</th><th>Email</th><th>Type</th><th>Department</th></tr></thead>
+    <tbody>
+    @foreach (var s in Model)
+    {
+        <tr><td class="mono">@s.EmployeeNumber</td><td>@s.User?.FullName</td><td>@s.User?.Email</td><td>@s.StaffType</td><td>@s.Department?.Name</td></tr>
+    }
+    </tbody>
+</table>
+</div>

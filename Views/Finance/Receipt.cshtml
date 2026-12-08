@@ -1,0 +1,16 @@
+@model Payment
+@{ ViewData["Title"] = "Receipt"; }
+<div class="panel" style="max-width:640px">
+    <h3>Payment receipt</h3>
+    <p class="text-muted">Engineering Hub - Faculty of Engineering</p>
+    <table class="table">
+        <tr><th>Receipt number</th><td class="mono">@Model.ReceiptNumber</td></tr>
+        <tr><th>Student</th><td>@Model.Invoice?.Student?.StudentNumber - @Model.Invoice?.Student?.User?.FullName</td></tr>
+        <tr><th>Invoice</th><td class="mono">@Model.Invoice?.InvoiceNumber</td></tr>
+        <tr><th>For</th><td>@Model.Invoice?.FeeStructure?.Name</td></tr>
+        <tr><th>Method</th><td>@Model.Method</td></tr>
+        <tr><th>Amount</th><td>@Model.Amount.ToString("N2")</td></tr>
+        <tr><th>Paid on</th><td>@Model.PaidAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td></tr>
+    </table>
+    <button class="btn btn-outline-secondary" onclick="window.print()">Print or save as PDF</button>
+</div>

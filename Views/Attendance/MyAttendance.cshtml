@@ -1,0 +1,24 @@
+@model List<Enrollment>
+@{ ViewData["Title"] = "My attendance"; var records = (List<AttendanceRecord>)ViewBag.Records; }
+<h2 class="mb-3">My attendance</h2>
+@foreach (var e in Model)
+{
+    var mine = records.Where(r => r.EnrollmentId == e.Id).ToList();
+    var present = mine.Count(r => r.Status == AttendanceStatus.Present);
+    var absent = mine.Count(r => r.Status == AttendanceStatus.Absent);
+    var excused = mine.Count(r => r.Status == AttendanceStatus.Excused);
+    <div class="panel">
+        <div class="d-flex justify-content-between">
+            <h5>@e.Offering?.Course?.Code - @e.Offering?.Course?.Name</h5>
+            <div class="text-muted">Sessions: @mine.Count - Present: @present - Absent: @absent - Excused: @excused
+                @if (mine.Count > 0) { <strong class="ms-2">@((present * 100m / mine.Count).ToString("0.#"))% present</strong> }</div>
+        </div>
+        <table class="table table-sm">
+            <thead><tr><th>Date</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var r in mine) { <tr><td>@r.Session?.SessionDate.ToString("yyyy-MM-dd")</td><td>@r.Session?.SessionType</td><td>@r.Status</td></tr> }
+            </tbody>
+        </table>
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">You are not enrolled in any course.</div> }

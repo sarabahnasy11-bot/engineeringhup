@@ -1,0 +1,15 @@
+@{ ViewData["Title"] = "Welcome"; }
+<section class="hero">
+    <div class="container">
+        <h1>One portal for the whole Faculty of Engineering</h1>
+        <p class="lead my-4">Register for courses, follow grades and attendance, pay tuition installments and read faculty announcements. Doctors, teaching assistants and administrators work in the same system.</p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="btn btn-signal btn-lg" asp-action="Dashboard">Open my dashboard</a>
+        }
+        else
+        {
+            <a class="btn btn-signal btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+        }
+    </div>
+</section>

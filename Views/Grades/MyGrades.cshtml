@@ -1,0 +1,26 @@
+@model List<Enrollment>
+@{ ViewData["Title"] = "My grades"; }
+<h2 class="mb-3">My grades</h2>
+@foreach (var e in Model)
+{
+    <div class="panel">
+        <div class="d-flex justify-content-between">
+            <h5>@e.Offering?.Course?.Code - @e.Offering?.Course?.Name <span class="text-muted fs-6">@e.Offering?.Semester?.Name</span></h5>
+            <div>
+                @if (e.LetterGrade != null) { <span class="badge text-bg-@(e.IsPassed == true ? "success" : "danger") fs-6">@e.LetterGrade</span> }
+            </div>
+        </div>
+        <table class="table table-sm">
+            <thead><tr><th>Assessment</th><th>Mark</th><th>Out of</th><th>Weight</th></tr></thead>
+            <tbody>
+            @foreach (var a in e.Offering!.Assessments.Where(a => a.Status == AssessmentStatus.Published).OrderBy(a => a.AssessmentDate))
+            {
+                var g = e.Grades.FirstOrDefault(x => x.AssessmentId == a.Id);
+                <tr><td>@a.Name</td><td>@(g == null ? "-" : g.Mark.ToString("0.##"))</td><td>@a.MaxMark</td><td>@a.Weight%</td></tr>
+            }
+            </tbody>
+        </table>
+        <div>Total so far: <strong>@(e.FinalMark?.ToString("0.##") ?? "-")</strong> / 100 @if (e.GradePoints != null) { <span class="ms-3">Grade points: <strong>@e.GradePoints</strong></span> }</div>
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">No courses yet.</div> }

@@ -1,0 +1,53 @@
+@model Course
+@{ ViewData["Title"] = Model.Code; }
+<h2>@Model.Code - @Model.Name</h2>
+<p class="text-muted">@Model.CreditHours credit hours</p>
+
+<div class="panel">
+    <h5>Prerequisites</h5>
+    @if (!Model.Prerequisites.Any()) { <p class="text-muted">No prerequisites.</p> }
+    <ul class="list-unstyled">
+    @foreach (var p in Model.Prerequisites)
+    {
+        <li class="mb-1">
+            <span class="mono">@p.PrerequisiteCourse?.Code</span> @p.PrerequisiteCourse?.Name
+            <form asp-action="RemovePrerequisite" asp-route-id="@p.Id" method="post" class="d-inline ms-2"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
+        </li>
+    }
+    </ul>
+    <form asp-action="AddPrerequisite" method="post" class="d-flex gap-2">
+        <input type="hidden" name="courseId" value="@Model.Id" />
+        <select name="prerequisiteId" asp-items="(SelectList)ViewBag.OtherCourses" class="form-select" style="max-width:260px"></select>
+        <button class="btn btn-outline-primary">Add prerequisite</button>
+    </form>
+</div>
+
+<div class="panel">
+    <h5>Used in these program plans</h5>
+    @if (!Model.ProgramCourses.Any()) { <p class="text-muted">Not part of any program yet.</p> }
+    else
+    {
+        <table class="table">
+            <thead><tr><th>Program</th><th>Level</th><th>Term</th><th>Type</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var pc in Model.ProgramCourses)
+            {
+                <tr>
+                    <td>@pc.Program?.Name</td><td>@pc.AcademicLevel?.Name</td><td>@pc.TermNumber</td><td>@(pc.IsRequired ? "Required" : "Elective")</td>
+                    <td class="text-end"><form asp-action="RemoveFromProgram" asp-route-id="@pc.Id" method="post"><button class="btn btn-sm btn-outline-danger">Remove</button></form></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    <form asp-action="AddToProgram" method="post" class="row g-2">
+        <input type="hidden" name="courseId" value="@Model.Id" />
+        <div class="col-md-4"><select name="levelId" asp-items="(List<SelectListItem>)ViewBag.Levels" class="form-select"></select></div>
+        <div class="col-md-2"><input name="termNumber" type="number" min="1" value="1" class="form-control" title="Term number" /></div>
+        <div class="col-md-3 d-flex align-items-center">
+            <div class="form-check"><input type="checkbox" name="isRequired" value="true" class="form-check-input" checked /><input type="hidden" name="isRequired" value="false" /><label class="form-check-label">Required</label></div>
+        </div>
+        <div class="col-md-3"><button class="btn btn-outline-primary">Add to program</button></div>
+    </form>
+</div>
+<a asp-action="Index">Back to courses</a>

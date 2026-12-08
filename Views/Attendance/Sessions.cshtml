@@ -1,0 +1,27 @@
+@model CourseOffering
+@{ ViewData["Title"] = "Attendance sessions"; var sessions = (List<AttendanceSession>)ViewBag.Sessions; }
+<h2>@Model.Course?.Code - attendance sessions</h2>
+<div class="panel">
+    <h5>New session</h5>
+    <form asp-action="CreateSession" method="post" class="row g-2">
+        <input type="hidden" name="offeringId" value="@Model.Id" />
+        <div class="col-md-2"><select name="type" class="form-select"><option value="Lecture">Lecture</option><option value="Section">Section</option><option value="Lab">Lab</option></select></div>
+        <div class="col-md-3"><select name="sectionId" asp-items="(SelectList)ViewBag.Sections" class="form-select"><option value="">No section</option></select></div>
+        <div class="col-md-3"><select name="labId" asp-items="(SelectList)ViewBag.Labs" class="form-select"><option value="">No lab</option></select></div>
+        <div class="col-md-2"><input name="sessionDate" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-2"><button class="btn btn-primary">Create and mark</button></div>
+    </form>
+</div>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Date</th><th>Type</th><th>Section</th><th>Lab</th><th>Marked</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var s in sessions)
+    {
+        <tr><td>@s.SessionDate.ToString("yyyy-MM-dd")</td><td>@s.SessionType</td><td>@s.Section?.Name</td><td>@s.Lab?.Name</td><td>@s.Records.Count</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Mark" asp-route-id="@s.Id">Mark attendance</a></td></tr>
+    }
+    @if (!sessions.Any()) { <tr><td colspan="6" class="text-muted">No sessions yet.</td></tr> }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,16 @@
+@model List<Enrollment>
+@{ ViewData["Title"] = "My courses"; }
+<h2 class="mb-3">My courses</h2>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Code</th><th>Course</th><th>Semester</th><th>Credits</th><th>Taught by</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model)
+    {
+        <tr><td class="mono">@e.Offering?.Course?.Code</td><td>@e.Offering?.Course?.Name</td><td>@e.Offering?.Semester?.Name</td><td>@e.Offering?.Course?.CreditHours</td>
+            <td>@string.Join(", ", e.Offering!.Staff.Select(s => s.Staff?.User?.FullName))</td></tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="5" class="text-muted">You are not enrolled in any course yet.</td></tr> }
+    </tbody>
+</table>
+</div>

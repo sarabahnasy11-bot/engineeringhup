@@ -1,0 +1,38 @@
+@model List<AcademicYear>
+@{ ViewData["Title"] = "Years and semesters"; }
+<h2 class="mb-3">Academic years and semesters</h2>
+<div class="panel">
+    <form asp-action="AddYear" method="post" class="d-flex gap-2">
+        <input name="name" class="form-control" style="max-width:220px" placeholder="2027/2028" />
+        <button class="btn btn-primary">Add academic year</button>
+    </form>
+</div>
+@foreach (var y in Model)
+{
+    <div class="panel">
+        <h5>@y.Name @if (y.IsCurrent) { <span class="badge text-bg-warning">Current</span> }</h5>
+        <table class="table">
+            <thead><tr><th>Semester</th><th>Start</th><th>End</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var s in y.Semesters.OrderBy(s => s.StartDate))
+            {
+                <tr>
+                    <td>@s.Name @if (s.IsCurrent) { <span class="badge text-bg-warning">Current</span> }</td>
+                    <td>@s.StartDate.ToString("yyyy-MM-dd")</td><td>@s.EndDate.ToString("yyyy-MM-dd")</td>
+                    <td class="text-end">
+                        <form asp-action="SetCurrent" method="post" class="d-inline"><input type="hidden" name="semesterId" value="@s.Id" /><button class="btn btn-sm btn-outline-primary">Make current</button></form>
+                        <form asp-action="DeleteSemester" method="post" class="d-inline" onsubmit="return confirm('Delete this semester?');"><input type="hidden" name="semesterId" value="@s.Id" /><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <form asp-action="AddSemester" method="post" class="row g-2">
+            <input type="hidden" name="yearId" value="@y.Id" />
+            <div class="col-md-3"><input name="name" class="form-control" placeholder="Semester name" /></div>
+            <div class="col-md-3"><input name="startDate" type="date" class="form-control" /></div>
+            <div class="col-md-3"><input name="endDate" type="date" class="form-control" /></div>
+            <div class="col-md-3"><button class="btn btn-outline-primary">Add semester</button></div>
+        </form>
+    </div>
+}

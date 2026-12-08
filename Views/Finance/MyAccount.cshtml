@@ -1,0 +1,41 @@
+@model List<StudentInvoice>
+@{
+    ViewData["Title"] = "My financial account";
+    var total = (decimal)ViewBag.Total; var paid = (decimal)ViewBag.Paid;
+}
+<h2 class="mb-3">My financial account</h2>
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="stat"><div class="num">@total.ToString("N2")</div><div class="lbl">Total tuition fees</div></div></div>
+    <div class="col-md-4"><div class="stat"><div class="num">@paid.ToString("N2")</div><div class="lbl">Amount paid</div></div></div>
+    <div class="col-md-4"><div class="stat"><div class="num">@((total - paid).ToString("N2"))</div><div class="lbl">Remaining balance</div></div></div>
+</div>
+@foreach (var inv in Model)
+{
+    <div class="panel">
+        <div class="d-flex justify-content-between"><h5>@inv.FeeStructure?.Name <span class="mono text-muted fs-6">@inv.InvoiceNumber</span></h5><span>@inv.Status</span></div>
+        <table class="table table-sm">
+            <thead><tr><th>#</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var i in inv.Installments.OrderBy(i => i.Number))
+            {
+                <tr>
+                    <td>@i.Number</td><td>@i.Amount.ToString("N2")</td><td>@i.DueDate.ToString("yyyy-MM-dd")</td><td>@i.Status</td>
+                    <td class="text-end">
+                    @if (i.Status == InstallmentStatus.Pending)
+                    {
+                        <form asp-action="Pay" method="post" class="d-inline-flex gap-1">
+                            <input type="hidden" name="installmentId" value="@i.Id" />
+                            <select name="method" class="form-select form-select-sm" style="width:120px"><option value="Card">Card</option><option value="Wallet">Wallet</option></select>
+                            <button class="btn btn-sm btn-primary">Pay now</button>
+                        </form>
+                    }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">You have no invoices yet.</div> }
+<p class="text-muted small">This version simulates online payment. No real money moves and no card details are collected.</p>
+<a asp-action="History">Payment history</a>

@@ -1,0 +1,31 @@
+@model List<Assignment>
+@{ ViewData["Title"] = "My assignments"; var submissions = (List<Submission>)ViewBag.Submissions; }
+<h2 class="mb-3">My assignments</h2>
+@foreach (var a in Model)
+{
+    var sub = submissions.FirstOrDefault(s => s.AssignmentId == a.Id);
+    <div class="panel">
+        <div class="d-flex justify-content-between">
+            <h5>@a.Title <span class="text-muted fs-6">@a.Offering?.Course?.Code</span></h5>
+            <span class="@(DateTime.Now > a.Deadline ? "text-danger" : "text-muted")">Deadline: @a.Deadline.ToString("yyyy-MM-dd HH:mm")</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(a.Description)) { <p>@a.Description</p> }
+        @if (a.FilePath != null) { <p><a asp-action="DownloadAssignment" asp-route-id="@a.Id">Download assignment file</a></p> }
+        @if (sub != null)
+        {
+            <p class="mb-2">Status: <strong>Submitted</strong> on @sub.SubmittedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                @if (sub.IsPublished) { <span class="ms-3">Mark: <strong>@sub.Mark?.ToString("0.##") / @a.MaxMark</strong></span> }</p>
+            @if (sub.IsPublished && !string.IsNullOrWhiteSpace(sub.Feedback)) { <p>Feedback: @sub.Feedback</p> }
+        }
+        else { <p class="mb-2">Status: <strong>Not submitted</strong></p> }
+        @if (DateTime.Now <= a.Deadline && (sub == null || !sub.IsPublished))
+        {
+            <form asp-action="Submit" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                <input type="hidden" name="assignmentId" value="@a.Id" />
+                <input type="file" name="file" class="form-control" style="max-width:360px" required />
+                <button class="btn btn-primary">@(sub == null ? "Upload submission" : "Replace submission")</button>
+            </form>
+        }
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">No assignments yet.</div> }

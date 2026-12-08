@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "Register a student"; }
+<h2 class="mb-3">Register a student directly</h2>
+<form asp-action="AdminEnroll" method="post" class="panel" style="max-width:640px">
+    <div class="mb-3"><label class="form-label">Student</label><select name="studentId" asp-items="(SelectList)ViewBag.Students" class="form-select"></select></div>
+    <div class="mb-3"><label class="form-label">Course offering</label><select name="offeringId" asp-items="(SelectList)ViewBag.Offerings" class="form-select"></select></div>
+    <p class="text-muted small">Prerequisites, capacity and duplicate registrations are checked the same way as for student requests.</p>
+    <button class="btn btn-primary">Register student</button>
+    <a class="btn btn-link" asp-action="Requests">Cancel</a>
+</form>

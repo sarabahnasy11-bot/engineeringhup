@@ -1,0 +1,12 @@
+@model CourseOffering
+@{ ViewData["Title"] = "Add offering"; }
+<h2 class="mb-3">Add course offering</h2>
+<form asp-action="Create" method="post" class="panel" style="max-width:560px">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="CourseId" class="form-label">Course</label><select asp-for="CourseId" asp-items="(SelectList)ViewBag.Courses" class="form-select"></select></div>
+    <div class="mb-3"><label asp-for="SemesterId" class="form-label">Semester</label><select asp-for="SemesterId" asp-items="(SelectList)ViewBag.SemesterList" class="form-select"></select></div>
+    <div class="mb-3"><label asp-for="Capacity" class="form-label">Registration capacity</label><input asp-for="Capacity" class="form-control" /></div>
+    <div class="form-check mb-3"><input asp-for="IsRegistrationOpen" class="form-check-input" /><label asp-for="IsRegistrationOpen" class="form-check-label">Registration open</label></div>
+    <button class="btn btn-primary">Create offering</button>
+    <a class="btn btn-link" asp-action="Index">Cancel</a>
+</form>

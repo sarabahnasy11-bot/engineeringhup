@@ -1,0 +1,15 @@
+@model List<Announcement>
+@{ ViewData["Title"] = "Announcements"; }
+<div class="d-flex justify-content-between mb-3">
+    <h2>Announcements</h2>
+    @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Doctor)) { <a class="btn btn-primary" asp-action="Create">Publish announcement</a> }
+</div>
+@foreach (var a in Model)
+{
+    <div class="panel">
+        <h5>@a.Title</h5>
+        <div class="text-muted small mb-2">@a.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") - @(a.Department?.Name ?? "Whole faculty")</div>
+        <div style="white-space:pre-line">@a.Body</div>
+    </div>
+}
+@if (!Model.Any()) { <div class="panel text-muted">No announcements yet.</div> }

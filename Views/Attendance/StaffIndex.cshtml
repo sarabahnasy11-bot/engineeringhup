@@ -1,0 +1,16 @@
+@model List<CourseOffering>
+@{ ViewData["Title"] = "Attendance"; }
+<h2 class="mb-3">Attendance</h2>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Code</th><th>Course</th><th>Semester</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr><td class="mono">@o.Course?.Code</td><td>@o.Course?.Name</td><td>@o.Semester?.Name</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Sessions" asp-route-offeringId="@o.Id">Sessions</a></td></tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="4" class="text-muted">No courses assigned.</td></tr> }
+    </tbody>
+</table>
+</div>

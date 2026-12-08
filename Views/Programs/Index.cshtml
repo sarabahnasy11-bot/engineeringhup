@@ -1,0 +1,27 @@
+@model List<AcademicProgram>
+@{ ViewData["Title"] = "Programs"; }
+<div class="d-flex justify-content-between mb-3">
+    <h2>Academic programs</h2>
+    <a class="btn btn-primary" asp-action="Edit">Add program</a>
+</div>
+<div class="panel">
+<table class="table">
+    <thead><tr><th>Code</th><th>Program</th><th>Department</th><th>Degree</th><th>Years</th><th>Levels</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td class="mono">@p.Code</td><td>@p.Name</td><td>@p.Department?.Name</td><td>@p.DegreeType</td>
+            <td>@p.DurationYears</td><td>@p.Levels.Count</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Levels" asp-route-id="@p.Id">Levels</a>
+                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this program?');">
+                    <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

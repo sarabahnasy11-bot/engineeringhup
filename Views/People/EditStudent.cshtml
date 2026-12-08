@@ -1,0 +1,12 @@
+@model Student
+@{ ViewData["Title"] = "Edit student"; }
+<h2 class="mb-1">@Model.User?.FullName</h2>
+<p class="text-muted">@Model.StudentNumber - @Model.User?.Email</p>
+<form asp-action="EditStudent" asp-route-id="@Model.Id" method="post" class="panel" style="max-width:560px">
+    <div class="mb-3"><label class="form-label">Program and level</label>
+        <select name="levelId" asp-items="(List<SelectListItem>)ViewBag.Levels" class="form-select"></select>
+        <div class="form-text">Moving a student to a level of another program also changes their program.</div></div>
+    <div class="form-check mb-3"><input type="checkbox" name="isActive" value="true" class="form-check-input" @(Model.User?.IsActive == true ? "checked" : "") /><input type="hidden" name="isActive" value="false" /><label class="form-check-label">Account active (can log in)</label></div>
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-link" asp-action="Students">Cancel</a>
+</form>
